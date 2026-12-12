@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 112">
+  <path d="M50 2 92 14v42c0 25-17 42-42 54C25 98 8 81 8 56V14L50 2Z" fill="#0d2240"/>
+  <path d="M50 9 85 19v37c0 21-14 35-35 45C29 91 15 77 15 56V19L50 9Z" fill="#c3a15a"/>
+  <text x="50" y="66" text-anchor="middle" font-family="Georgia, serif" font-size="34" font-weight="700" fill="#08172c">MU</text>
+</svg>
