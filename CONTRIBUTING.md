@@ -4,7 +4,7 @@ Thank you for helping with the Master Class 2026 website — the shared class si
 
 There are two ways to contribute, and both matter:
 
-1. **Course materials and content** — chapters, files, lecture updates, exam dates, and presentations, added directly through the website. No GitHub account or code needed.
+1. **Course materials and content** — chapters, files, lecture updates, exam dates, external resources, and presentations, added directly through the website. No GitHub account or code needed.
 2. **Code and documentation** — fixes and improvements to this repository (`salmahmed6/master-journy` — yes, that spelling is intentional; please keep it).
 
 Please read the short section that matches what you want to do, plus [Ground rules for everyone](#ground-rules-for-everyone).
@@ -28,7 +28,7 @@ You do not need to log in — open https://master-journy.vercel.app, go to the c
 - **Chapters first.** Materials live inside chapters. If the chapter does not exist yet, create it with **Add Chapter** (name plus a short description).
 - **One file or a link:** use **Add Material** inside the chapter. This is also the right choice when the material needs a custom title or its own note.
 - **Many files for one chapter:** use **Bulk Upload Materials**, enter your name, select or drag in the files (up to **100 per batch**), review the list, and publish. Each file name becomes the material title, so name files clearly first — for example `01 - Introduction.pdf`, `02 - Lecture Slides.pptx`, `03 - Solved Exercises.pdf`.
-- **Doctors, books, lectures, exams, presentations:** use the matching **Add** button in that section of the course page. Lecture updates need a date; exam dates appear automatically in the home-page Final Examinations Timeline.
+- **Doctors, books, lectures, exams, resources, presentations:** use the matching **Add** button in that section of the course page. Lecture updates need a date; exam dates appear automatically in the home-page Final Examinations Timeline.
 
 Before publishing, please check:
 
