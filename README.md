@@ -19,6 +19,7 @@ Anyone can browse and contribute **without logging in**: open a course page, add
 - [Run locally](#run-locally)
 - [Environment variables](#environment-variables)
 - [Supabase setup](#supabase-setup)
+- [Deploy on Cloudflare Pages](#deploy-on-cloudflare-pages)
 - [Deploy on Vercel](#deploy-on-vercel)
 - [Branch workflow](#branch-workflow)
 - [Admin moderation: removing items](#admin-moderation-removing-items)
@@ -88,7 +89,7 @@ Materials always live **inside a chapter**, so create the chapter first, then ad
 Three separate services, each with one job:
 
 1. **GitHub** (`salmahmed6/master-journy`) stores the website **code**.
-2. **Vercel** hosts the Next.js website at https://master-journy.vercel.app.
+2. **Vercel** currently hosts the Next.js website at https://master-journy.vercel.app. The project is also prepared for **Cloudflare Pages** as a static export.
 3. **Supabase** stores the **content**: one database table named `items` for records, and one public storage bucket named `materials` for uploaded files.
 
 > Do **not** commit course materials to the GitHub repository. Upload them through the live website so they land in the Supabase `materials` bucket and appear for everyone immediately.
@@ -98,7 +99,7 @@ Three separate services, each with one job:
 - [Next.js](https://nextjs.org/) 16 (App Router) with [React](https://react.dev/) 19 and [TypeScript](https://www.typescriptlang.org/) (strict mode).
 - Plain CSS in `src/app/globals.css` — no CSS framework.
 - [Supabase](https://supabase.com/) for data and file storage, called directly over its REST and Storage HTTP APIs from the browser (no Supabase client library is bundled).
-- [Vercel](https://vercel.com/) for hosting.
+- [Vercel](https://vercel.com/) for the current live hosting, with [Cloudflare Pages](https://pages.cloudflare.com/) prepared as an alternative static host.
 - Node.js `>= 20.9.0` (see `engines` in `package.json`).
 
 Project layout:
@@ -152,7 +153,7 @@ Other scripts from `package.json`:
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Development server with hot reload (`next dev`) |
-| `npm run build` | Production build (`next build`) |
+| `npm run build` | Production static export (`next build`, output in `out/`) |
 | `npm run start` | Serve the production build (`next start`) |
 | `npm run typecheck` | TypeScript check without emitting files (`tsc --noEmit`) |
 | `npm run lint` | Currently broken — see the note below |
@@ -177,8 +178,8 @@ Notes:
 
 - `.env.example` in the repo lists these names with empty values; copy it to `.env.local` for local development. `.env.local` is git-ignored — keep it that way.
 - Both variables must be set. If either is missing, the site falls back to demonstration mode; if exactly one is set, the site reports the configuration as incomplete and still runs in demo mode.
-- Because the names start with `NEXT_PUBLIC_`, the values are embedded into the browser bundle at build time. That is expected for the Supabase anon key: it is a public key, and safety comes from the row-level-security policies, not from hiding it. After changing these variables anywhere (locally or on Vercel), restart/redeploy so the new values are picked up.
-- **Never** use the Supabase `service_role` key in this website, in Vercel's environment variables, or anywhere in the repo. It bypasses row-level security and must stay secret.
+- Because the names start with `NEXT_PUBLIC_`, the values are embedded into the browser bundle at build time. That is expected for the Supabase anon key: it is a public key, and safety comes from the row-level-security policies, not from hiding it. After changing these variables anywhere (locally, on Cloudflare, or on Vercel), restart/redeploy so the new values are picked up.
+- **Never** use the Supabase `service_role` key in this website, in Cloudflare or Vercel environment variables, or anywhere in the repo. It bypasses row-level security and must stay secret.
 
 ## Supabase setup
 
@@ -188,7 +189,7 @@ You only need this if you are setting up a fresh copy of the site (the live site
 2. In the project, open **SQL Editor → New query**.
 3. Copy the complete contents of [`supabase/schema.sql`](supabase/schema.sql) from this repository, paste it in, and select **Run**.
 4. Verify in the dashboard: **Table Editor** shows an `items` table, and **Storage** shows a public bucket named `materials`.
-5. Copy the project URL and anon/public key from **Project Settings → API** into your `.env.local` (local) and Vercel environment variables (deployed). Names only — see [Environment variables](#environment-variables).
+5. Copy the project URL and anon/public key from **Project Settings → API** into your `.env.local` (local) and the hosting provider environment variables (deployed). Names only — see [Environment variables](#environment-variables).
 
 What `schema.sql` creates:
 
@@ -199,6 +200,28 @@ What `schema.sql` creates:
 The script is safe to re-run against the same project (it creates the table only if missing and replaces its own policies), which is useful if a setup step was missed. Even so, never drop the live `items` table or `materials` bucket to "start over" — that would delete the class's records and files.
 
 Also keep the Supabase plan's overall database, storage, and bandwidth limits in mind: the website allows 50 MB per file, but a free plan's total storage fills up long before that becomes the binding limit. Compress large files and prefer links for very large collections.
+
+## Deploy on Cloudflare Pages
+
+The project is configured as a static Next.js export for Cloudflare Pages. `npm run build` writes the deployable website to `out/`, including pre-generated pages for all three courses. Supabase remains responsible for records, uploaded files, and public submissions from the browser.
+
+To connect Cloudflare Pages to GitHub:
+
+1. In Cloudflare, open **Workers & Pages → Create → Pages → Import an existing Git repository**.
+2. Select `salmahmed6/master-journy`.
+3. Use these build settings:
+   - **Production branch:** `main`
+   - **Framework preset:** `Next.js (Static HTML Export)` (or `None`)
+   - **Build command:** `npm run build`
+   - **Build output directory:** `out`
+   - **Root directory:** leave empty / repository root
+4. Add these environment variables for **Production** and **Preview**:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `NODE_VERSION` = `22`
+5. Deploy and test the generated `*.pages.dev` address before sharing it as the main website address.
+
+Keep the Vercel deployment available until the Cloudflare deployment has been checked, including course pages, existing materials, and a test submission/upload. Environment-variable changes require a new Cloudflare deployment because `NEXT_PUBLIC_` values are embedded during the build.
 
 ## Deploy on Vercel
 
