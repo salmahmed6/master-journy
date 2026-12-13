@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ClassWebsite from "@/components/ClassWebsite";
-import { COURSES, isCourseId } from "@/lib/site-data";
+import { COURSE_ORDER, COURSES, isCourseId } from "@/lib/site-data";
 
 interface CoursePageProps {
   params: Promise<{ course: string }>;
+}
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return COURSE_ORDER.map((course) => ({ course }));
 }
 
 export async function generateMetadata({
