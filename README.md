@@ -1,423 +1,299 @@
 # Master Class 2026 — `master-journy`
 
-The official class website for **Master Class 2026**, the Master's in Computer Science class at **Mansoura University**.
+The official class website for **Master Class 2026**, the Master's in Computer Science class at **Mansoura University**. It brings the semester's course materials, lecture updates, examination dates, and classmates' presentations together in one organized place.
 
-The website is built with **Next.js** and is ready to deploy on **Vercel**. Course records and uploaded files are stored in **Supabase**, so classmates can add materials without logging in and every visitor can see the new items immediately.
+- **Live website:** https://master-journy.vercel.app
+- **Repository:** [`salmahmed6/master-journy`](https://github.com/salmahmed6/master-journy) — note the exact spelling: `master-journy` (not "journey"). Please keep it as-is in links, folder names, and commands.
+- **Contributing:** see [CONTRIBUTING.md](CONTRIBUTING.md) — classmates and friends are welcome to help with both materials and code.
 
-## What the website includes
+Anyone can browse and contribute **without logging in**: open a course page, add a chapter, material, lecture update, exam date, or presentation, and it appears for every visitor immediately. There is no public edit or delete button; the administrator removes items through the Supabase dashboard (see [Admin moderation](#admin-moderation-removing-items)).
 
-- Home page with the three current courses:
-  - Computability
-  - Intelligence
-  - Algorithms
-- Course counts for chapters, materials, and student presentations
-- Final examinations timeline across all courses
-- Latest six lecture and online-lecture updates
-- A separate page for every course
-- Doctors
-- Books
-- Chapters
-- Individual material links and files
-- **Bulk upload for many material files under one chapter**
-- Lecture updates, online lecture links, and recordings
-- Examination dates and past examination papers
-- Friends' Journey student presentations
-- Search inside each course
-- Public submissions without login
-- Remembered uploader name in the browser
-- Upload progress and clear error messages
-- Responsive design for phones and desktops
-- Demonstration mode when Supabase is not configured
+## Contents
 
-Computability includes these default records:
+- [Features](#features)
+- [Courses](#courses)
+- [How content is organized](#how-content-is-organized)
+- [Upload rules](#upload-rules)
+- [Where everything is stored](#where-everything-is-stored)
+- [Technology](#technology)
+- [Run locally](#run-locally)
+- [Environment variables](#environment-variables)
+- [Supabase setup](#supabase-setup)
+- [Deploy on Vercel](#deploy-on-vercel)
+- [Branch workflow](#branch-workflow)
+- [Admin moderation: removing items](#admin-moderation-removing-items)
+- [Security and privacy](#security-and-privacy)
+- [Troubleshooting](#troubleshooting)
+- [Contributing](#contributing)
 
-- Doctor: **Dr. Mohammed Abuelsoud**
-- Book: **Cutland, “Computability: An Introduction to Recursive Function Theory”**
+## Features
 
-The doctors and books for Intelligence and Algorithms are empty by default and can be added from the website.
+- Home page with this semester's three courses and per-course counts of chapters, materials, and student presentations.
+- **Final Examinations Timeline** — upcoming dated exams across all courses, sorted by date with days remaining. Past exams leave the timeline but stay on their course page.
+- **Latest Lectures and Online Lectures** — the six most recent lecture updates across all courses.
+- A dedicated page per course (`/courses/computability`, `/courses/intelligence`, `/courses/algorithms`) with sections for:
+  - **Doctors** — course doctors and optional academic notes.
+  - **Books** — prescribed books, with an optional link or uploaded file.
+  - **Chapters and Materials** — materials (files or links) organized under chapters.
+  - **Lectures and Online Lectures** — lecture announcements, online lecture links, and recordings.
+  - **Exams and Past Examination Papers** — exam dates, venues/notes, and past papers.
+  - **Friends' Journey** — presentations shared by classmates.
+- **Bulk upload** — publish many material files under one chapter in a single batch (up to 100 files), with drag-and-drop, per-file progress, and a success/failure report.
+- **Public submissions without login** — no account or password needed to add content.
+- Uploader name remembered in the browser, so it does not need re-typing on every submission.
+- Search inside each course (matches titles, notes, authors, and dates).
+- Upload progress indicators and clear, friendly error messages.
+- Responsive design for phones and desktops.
+- **Demonstration mode** when Supabase is not configured, so the site can be tried locally with browser-only data (see [Troubleshooting](#troubleshooting)).
 
----
+## Courses
 
-## Important: where everything is stored
+| Course | Page | Notes |
+| --- | --- | --- |
+| Computability | `/courses/computability` | Doctor: **Dr. Mohammed Abuelsoud**. Book: Cutland, *Computability: An Introduction to Recursive Function Theory*. These two records are built into the code as defaults. |
+| Intelligence | `/courses/intelligence` | Doctor and book can be added from the website. |
+| Algorithms | `/courses/algorithms` | Doctor and book can be added from the website. |
 
-There are three separate services:
+## How content is organized
 
-1. **GitHub** stores the website code.
-2. **Vercel** hosts the Next.js website.
-3. **Supabase** stores the database records and uploaded material files.
+Every record belongs to one course and one type:
 
-Do **not** upload the course materials into the GitHub repository. Upload them through the deployed website so that they are stored in the Supabase `materials` bucket and appear immediately for all visitors.
+| Type | Meaning | Required fields on the form |
+| --- | --- | --- |
+| `doctor` | Course doctor | Name |
+| `book` | Prescribed book | Title (link or file optional) |
+| `chapter` | Chapter that groups materials | Chapter name and description |
+| `material` | A file or link inside a chapter | Title, uploader's name, and a file or link |
+| `lecture` | Lecture / online-lecture update | Title, posted-by name, and date (link/recording/file optional) |
+| `exam` | Examination info or past paper | Title (date and link/file optional) |
+| `friend` | Classmate's presentation (Friends' Journey) | Title, presenter's name, and a link or file |
 
----
+Materials always live **inside a chapter**, so create the chapter first, then add materials to it — either one at a time with **Add Material** (best for links or custom titles) or many at once with **Bulk Upload Materials** (best for a chapter's files; each file name becomes the material title, so clear numbered names like `01 - Introduction.pdf` work best).
 
-## 1. Create and configure Supabase
+## Upload rules
 
-### Create the project
+- **No login required.** Enter your name as the uploader where asked; it is shown publicly with the item and remembered in your browser.
+- **File size:** up to **50 MB per file** on the live site. In demonstration mode (no Supabase configured) the limit is **1.5 MB per file**, because demo files are stored inside the browser.
+- **Bulk upload:** up to **100 files per batch**, all under one chapter, with one uploader name and an optional shared note. Files that fail stay selected so you can fix and retry only those.
+- **Accepted file types:** PDF; PowerPoint (`.ppt`, `.pptx`); Word (`.doc`, `.docx`); Excel (`.xls`, `.xlsx`); images (`.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`); ZIP (`.zip`); and text (`.txt`). Empty files are rejected.
+- **Links** must start with `http://` or `https://` (a leading `www.` is accepted and upgraded to `https://`) and be at most 2,048 characters.
+- For a file larger than 50 MB: compress it, split it into parts, export it at a smaller size, or host it on an approved external service and add it as a link instead.
+- Only upload material you are allowed to share with the class. Do not upload private, sensitive, or copyrighted content without authorization (see [Security and privacy](#security-and-privacy)).
+- Search the course first to avoid duplicates, and check you picked the right course and chapter — there is no public edit/delete, so mistakes need the administrator.
 
-1. Go to [Supabase](https://supabase.com/).
-2. Sign in.
-3. Select **New project**.
-4. Enter a project name, for example `master-journy`.
-5. Create a strong database password and save it securely.
-6. Choose the region closest to Egypt/Europe.
-7. Wait until the project finishes preparing.
+## Where everything is stored
 
-### Create the table, bucket, and policies
+Three separate services, each with one job:
 
-1. Open the Supabase project.
-2. Open **SQL Editor**.
-3. Select **New query**.
-4. Open [`supabase/schema.sql`](supabase/schema.sql) from this repository.
-5. Copy the complete SQL.
-6. Paste it into the Supabase SQL Editor.
-7. Select **Run**.
+1. **GitHub** (`salmahmed6/master-journy`) stores the website **code**.
+2. **Vercel** hosts the Next.js website at https://master-journy.vercel.app.
+3. **Supabase** stores the **content**: one database table named `items` for records, and one public storage bucket named `materials` for uploaded files.
 
-The SQL creates:
+> Do **not** commit course materials to the GitHub repository. Upload them through the live website so they land in the Supabase `materials` bucket and appear for everyone immediately.
 
-- One table named `items`
-- One public storage bucket named `materials`
-- Public `select` and `insert` policies for `items`
-- Public `select` and `insert` policies for files in the `materials` bucket
+## Technology
 
-There are no public update or delete policies. Items are removed by the administrator from the Supabase dashboard.
+- [Next.js](https://nextjs.org/) 16 (App Router) with [React](https://react.dev/) 19 and [TypeScript](https://www.typescriptlang.org/) (strict mode).
+- Plain CSS in `src/app/globals.css` — no CSS framework.
+- [Supabase](https://supabase.com/) for data and file storage, called directly over its REST and Storage HTTP APIs from the browser (no Supabase client library is bundled).
+- [Vercel](https://vercel.com/) for hosting.
+- Node.js `>= 20.9.0` (see `engines` in `package.json`).
 
-### Copy the Supabase keys
-
-In Supabase:
-
-1. Open **Project Settings**.
-2. Open **API**.
-3. Copy the **Project URL**.
-4. Copy the **anon/public key**.
-
-Use these values in Vercel:
-
-```env
-NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-public-key
-```
-
-> Never use the Supabase `service_role` key in this website or in Vercel's public environment variables. Only the anon/public key belongs here.
-
----
-
-## 2. Deploy on Vercel for free
-
-1. Go to [Vercel](https://vercel.com/).
-2. Sign in with GitHub.
-3. Select **Add New → Project**.
-4. Import the GitHub repository:
-
-   ```text
-   salmahmed6/master-journy
-   ```
-
-5. Keep the framework preset as **Next.js**.
-6. Keep the root directory as `./`.
-7. Do not change the build command. Vercel will use:
-
-   ```bash
-   npm run build
-   ```
-
-8. Open **Environment Variables**.
-9. Add:
-
-   ```text
-   NEXT_PUBLIC_SUPABASE_URL
-   ```
-
-   with the Supabase Project URL as its value.
-
-10. Add:
-
-    ```text
-    NEXT_PUBLIC_SUPABASE_ANON_KEY
-    ```
-
-    with the Supabase anon/public key as its value.
-
-11. Apply both variables to **Production**, **Preview**, and **Development**.
-12. Select **Deploy**.
-13. Wait for the deployment to finish.
-14. Open the production URL provided by Vercel.
-
-If the environment variables are added or changed after deployment, redeploy the project:
-
-1. Open the Vercel project.
-2. Open **Deployments**.
-3. Open the latest deployment menu.
-4. Select **Redeploy**.
-
-### Demonstration mode warning
-
-If the two Supabase environment variables are missing or incomplete, the website runs in demonstration mode.
-
-In demonstration mode:
-
-- Data is stored only in the current browser.
-- Other visitors cannot see the uploaded materials.
-- Files are limited to 1.5 MB each.
-- Clearing browser data may remove the demonstration records.
-
-Therefore, configure Supabase before uploading the real class materials.
-
----
-
-## 3. Upload all the course materials
-
-### Recommended preparation
-
-Organize the files on your computer by course and chapter before uploading. For example:
+Project layout:
 
 ```text
-Computability/
-  Chapter 1/
-    01 - Introduction.pdf
-    02 - Lecture Slides.pptx
-    03 - Exercises.pdf
-  Chapter 2/
-    01 - Recursive Functions.pdf
-    02 - Examples.pdf
-
-Intelligence/
-  Chapter 1/
-    01 - Introduction.pdf
-
-Algorithms/
-  Chapter 1/
-    01 - Complexity Analysis.pdf
+src/
+  app/
+    page.tsx                    Home page
+    courses/[course]/page.tsx   Per-course page
+    layout.tsx                  Root layout and site metadata
+    globals.css                 All styles
+    icon.svg                    Site icon
+  components/
+    ClassWebsite.tsx            The whole class-website UI
+  lib/
+    site-data.ts                Courses, item types, default records, helpers
+    storage.ts                  Supabase REST/Storage calls, demo mode, upload rules
+supabase/
+  schema.sql                    Table, bucket, and public policies (run once)
+.env.example                    Environment variable names (no values)
 ```
-
-Clear, numbered file names are recommended because bulk upload uses each file name as the material title.
-
-Good examples:
-
-```text
-01 - Introduction.pdf
-02 - Lecture 1 Slides.pptx
-03 - Chapter Summary.pdf
-04 - Solved Exercises.pdf
-```
-
-### Create the chapters first
-
-For every course:
-
-1. Open the deployed website.
-2. Open the course page.
-3. Go to **Chapters and Materials**.
-4. Select **Add Chapter**.
-5. Enter the chapter name.
-6. Enter a short chapter description.
-7. Select **Publish Chapter**.
-8. Repeat for every chapter.
-
-### Bulk-upload a complete chapter
-
-1. Open the course page.
-2. Find the correct chapter.
-3. Select **Bulk Upload Materials**.
-4. Enter your name as the uploader.
-5. Select all files for that chapter, or drag and drop them into the upload box.
-6. Review the selected file list.
-7. Remove any incorrect file before publishing.
-8. Add an optional common note if it applies to all files.
-9. Select **Publish Material Files**.
-10. Keep the page open until the progress reaches 100%.
-11. Review the success/failure list.
-12. Refresh the course page and open a few files to verify them.
-
-Bulk upload supports up to **100 files per batch**. For more than 100 files, divide them into batches by chapter or topic.
-
-### Upload one material or a link
-
-Use **Add Material** inside a chapter when:
-
-- There is only one file.
-- The material is an external link.
-- The material needs a custom title different from the file name.
-- The material needs its own special note.
-
-### Accepted file types
-
-The website accepts:
-
-- PDF
-- PowerPoint: `.ppt`, `.pptx`
-- Word: `.doc`, `.docx`
-- Excel: `.xls`, `.xlsx`
-- Images: `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`
-- ZIP: `.zip`
-- Text: `.txt`
-
-The website limit is **50 MB per file** when Supabase is configured.
-
-If a file is larger than 50 MB:
-
-1. Compress it.
-2. Divide it into smaller parts.
-3. Export it at a smaller size or lower image quality.
-4. Upload it to an approved external storage service and add it as a link.
-
-Also check the storage limits of the selected Supabase plan. The free plan has overall database, storage, and bandwidth limits, so very large collections may eventually require compression, external links, or a paid plan.
-
----
-
-## 4. Add the remaining course information
-
-### Doctors
-
-1. Open the course.
-2. Go to **Doctors**.
-3. Select **Add Doctor**.
-4. Enter the doctor's name and optional academic information.
-5. Publish.
-
-### Books
-
-1. Open the course.
-2. Go to **Books**.
-3. Select **Add Book**.
-4. Enter the title.
-5. Optionally add a link or upload a file.
-6. Publish.
-
-### Lectures and online lectures
-
-1. Open the course.
-2. Go to **Lectures and Online Lectures**.
-3. Select **Add Lecture Update**.
-4. Enter the title, date, and your name.
-5. Optionally add the online lecture link, recording link, or file.
-6. Publish.
-
-The six most recent lecture updates automatically appear on the home page.
-
-### Examinations and past papers
-
-1. Open the course.
-2. Go to **Exams and Past Examination Papers**.
-3. Select **Add Examination Information**.
-4. Enter the examination title.
-5. Add the date when it is known.
-6. Optionally add a past paper link or file.
-7. Publish.
-
-Upcoming dated examinations automatically appear in the home-page final examinations timeline with the number of days remaining. Past examinations are hidden from the timeline but remain available on the course page.
-
-### Friends' Journey presentations
-
-1. Open the course.
-2. Go to **Friends' Journey**.
-3. Select **Add Presentation**.
-4. Enter the presentation title and presenter's name.
-5. Add the presentation link or upload the file.
-6. Publish.
-
----
-
-## 5. Remove an item as administrator
-
-There is intentionally no public delete button.
-
-To remove a database record:
-
-1. Open the Supabase project.
-2. Open **Table Editor**.
-3. Open the `items` table.
-4. Find the record.
-5. Delete the row.
-
-To remove an uploaded file:
-
-1. Open **Storage** in Supabase.
-2. Open the `materials` bucket.
-3. Find the file under its course/type folder.
-4. Delete the file.
-
-When removing an uploaded material completely, delete both its `items` row and its storage file.
-
----
 
 ## Run locally
 
-Install dependencies:
+Prerequisites: Node.js `>= 20.9.0` and npm.
 
 ```bash
+git clone https://github.com/salmahmed6/master-journy.git
+cd master-journy
 npm install
 ```
 
-Create `.env.local` from `.env.example`:
+Create a local environment file from the example and fill in your own Supabase values (see [Environment variables](#environment-variables)):
+
+```bash
+cp .env.example .env.local
+```
+
+Then start the development server:
+
+```bash
+npm run dev
+```
+
+Open http://localhost:3000.
+
+You can skip the environment file entirely to try **demonstration mode**: the site runs with sample defaults and stores anything you add in your own browser only (1.5 MB file limit; nothing is shared with other visitors).
+
+Other scripts from `package.json`:
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Development server with hot reload (`next dev`) |
+| `npm run build` | Production build (`next build`) |
+| `npm run start` | Serve the production build (`next start`) |
+| `npm run typecheck` | TypeScript check without emitting files (`tsc --noEmit`) |
+| `npm run lint` | Currently broken — see the note below |
+
+> **Known issue:** the `lint` script runs `next lint`, which no longer exists in Next.js 16, so `npm run lint` fails with an unknown-command error. There is no ESLint configuration in the repo yet. Until that is fixed in a separate change, rely on `npm run typecheck` and `npm run build` as the local checks (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+
+## Environment variables
+
+The site needs exactly two variables. Names only are shown here — never commit real values to the repository.
+
+| Variable | Value |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Your Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Your Supabase **anon/public** key |
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 ```
 
-Start the development server:
+Notes:
 
-```bash
-npm run dev
-```
+- `.env.example` in the repo lists these names with empty values; copy it to `.env.local` for local development. `.env.local` is git-ignored — keep it that way.
+- Both variables must be set. If either is missing, the site falls back to demonstration mode; if exactly one is set, the site reports the configuration as incomplete and still runs in demo mode.
+- Because the names start with `NEXT_PUBLIC_`, the values are embedded into the browser bundle at build time. That is expected for the Supabase anon key: it is a public key, and safety comes from the row-level-security policies, not from hiding it. After changing these variables anywhere (locally or on Vercel), restart/redeploy so the new values are picked up.
+- **Never** use the Supabase `service_role` key in this website, in Vercel's environment variables, or anywhere in the repo. It bypasses row-level security and must stay secret.
 
-Open:
+## Supabase setup
+
+You only need this if you are setting up a fresh copy of the site (the live site is already configured).
+
+1. Create a project at [supabase.com](https://supabase.com/) (for example named `master-journy`), set a strong database password, save it somewhere safe, and pick a region close to Egypt/Europe.
+2. In the project, open **SQL Editor → New query**.
+3. Copy the complete contents of [`supabase/schema.sql`](supabase/schema.sql) from this repository, paste it in, and select **Run**.
+4. Verify in the dashboard: **Table Editor** shows an `items` table, and **Storage** shows a public bucket named `materials`.
+5. Copy the project URL and anon/public key from **Project Settings → API** into your `.env.local` (local) and Vercel environment variables (deployed). Names only — see [Environment variables](#environment-variables).
+
+What `schema.sql` creates:
+
+- The `items` table: `id`, `created_at`, `course`, `type`, `parent`, `title`, `url`, `note`, `author`, `date`. For a material, `parent` holds its chapter's `id`; for an uploaded file, `url` holds the file's public URL. Allowed `course` values are `computability`, `intelligence`, `algorithms`; allowed `type` values are listed in [How content is organized](#how-content-is-organized). These are conventions enforced by the website's forms — the table itself has no check constraints.
+- Row-level security enabled on `items`, with public `select` and `insert` policies for the `anon` and `authenticated` roles. There are deliberately **no** public `update` or `delete` policies.
+- The public `materials` storage bucket with a 50 MB per-file size limit enforced by storage itself (matching the website's upload rule), plus public `select` (read) and `insert` (upload) policies for objects in that bucket. Uploaded files are stored under `<course>/<type>/…` paths.
+
+The script is safe to re-run against the same project (it creates the table only if missing and replaces its own policies), which is useful if a setup step was missed. Even so, never drop the live `items` table or `materials` bucket to "start over" — that would delete the class's records and files.
+
+Also keep the Supabase plan's overall database, storage, and bandwidth limits in mind: the website allows 50 MB per file, but a free plan's total storage fills up long before that becomes the binding limit. Compress large files and prefer links for very large collections.
+
+## Deploy on Vercel
+
+The live site is already deployed at https://master-journy.vercel.app. For a fresh deployment:
+
+1. Sign in to [Vercel](https://vercel.com/) with GitHub and choose **Add New → Project**.
+2. Import `salmahmed6/master-journy`.
+3. Keep the framework preset as **Next.js**, the root directory as `./`, and the default build command (`npm run build`).
+4. Add both environment variables — `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` — with your Supabase values, applied to **Production**, **Preview**, and **Development**.
+5. Select **Deploy** and open the production URL when it finishes.
+
+Day to day, deployments follow the [branch workflow](#branch-workflow): pull requests get preview deployments to check before merging, merges to `dev` update the shared preview, and the release merge from `dev` to `main` publishes to production. If you change environment variables after deploying, redeploy (**Deployments → ⋯ → Redeploy**) — `NEXT_PUBLIC_` values are baked in at build time, so an old deployment keeps using the old values.
+
+## Branch workflow
+
+Code changes never go straight to production. The flow is:
 
 ```text
-http://localhost:3000
+feature branch  →  pull request  →  dev  →  release pull request  →  main  →  production
 ```
 
-Verify the production build:
+1. Branch off `dev` with a descriptive name (for example `feat/course-search` or `fix/bulk-upload-progress`).
+2. Open a pull request **into `dev`** and get it reviewed; check the Vercel preview deployment on the PR.
+3. After review, the maintainer merges the PR into `dev`.
+4. When `dev` is ready to release, the maintainer opens a release pull request from `dev` into `main`; merging it deploys to production at https://master-journy.vercel.app.
 
-```bash
-npm run typecheck
-npm run build
-```
+Please do not push directly to `dev` or `main`, and do not merge your own pull request. Full details — fork instructions, branch naming, commit style, and checks — are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
----
+## Admin moderation: removing items
 
-## Data model
+There is intentionally no public delete button, and the database policies allow the public only to read and add. Removal is an administrator task in the Supabase dashboard:
 
-The website uses one Supabase table:
+**Remove a record** (doctor, book, chapter, material entry, lecture, exam, presentation):
 
-```sql
-create table items(id uuid primary key default gen_random_uuid(), created_at timestamptz default now(), course text, type text, parent text, title text, url text, note text, author text, date text);
-```
+1. Open the Supabase project → **Table Editor** → `items`.
+2. Find the row (filter by `course`, `type`, or `title`) and delete it.
 
-Allowed `type` values:
+**Remove an uploaded file:**
 
-```text
-chapter
-material
-book
-doctor
-lecture
-exam
-friend
-```
+1. Open **Storage** → `materials` bucket.
+2. Find the file under its `<course>/<type>/` folder and delete it.
 
-Allowed `course` values:
+To remove an uploaded material completely, delete **both** its `items` row and its storage file; deleting only one leaves either a broken link on the site or an orphaned file in storage. The same applies when a chapter is removed — its materials keep pointing at the missing chapter, so delete or re-home them too.
 
-```text
-computability
-intelligence
-algorithms
-```
+Two exceptions: the default Computability doctor and book are defined in code (`DEFAULT_ITEMS` in `src/lib/site-data.ts`), not in the database, so they cannot be removed from the dashboard — changing them means a code change through the normal pull-request flow.
 
-For a material, `parent` contains the ID of its chapter.
+If you spot something wrong on the site and are not the administrator, please report it (see [CONTRIBUTING.md](CONTRIBUTING.md#reporting-bugs-and-requesting-changes)) instead of re-uploading a corrected duplicate.
 
-Uploaded files are stored in the public Supabase Storage bucket named `materials`, and the public file URL is saved in the `url` column.
+## Security and privacy
 
----
+This site is deliberately open so classmates can contribute without accounts. That openness has consequences everyone should understand:
 
-## Security note
+- **Anyone who knows the address can add content.** The public policies let any visitor insert records and upload permitted files. Share the link primarily with the class, review new submissions regularly, and remove misuse promptly via the dashboard.
+- **Uploader names are self-declared.** There is no login, so a name shown with an item is whatever the submitter typed — it is not verified identity. The name is also remembered in that browser's local storage.
+- **Everything published is public.** Records, uploaded files (the `materials` bucket is public), and links are readable by anyone with the URL. Never upload personal data, private documents, passwords, or anything you would not want publicly accessible.
+- **Copyright:** only share material you are authorized to share with the class (your own work, class handouts, or openly licensed resources). When in doubt, link to the source instead of uploading a copy, and ask the maintainer.
+- **Keys:** the anon/public key is safe to expose in the browser — row-level security is what protects the data. The `service_role` key and the database password are secrets: never put them in the repo, in Vercel's public variables, in issues, or in chat.
+- **Link safety:** the website only renders `http://`/`https://` links (plus demo-mode file data), but it cannot vouch for where a submitted link leads. Check unfamiliar links before opening or resharing them, and report suspicious ones for removal.
+- **Official announcements** (exam dates, schedule changes) should always be verified through Mansoura University's official channels; this site is a class collaboration tool, not an official university source.
 
-This website intentionally allows public submissions without login, as requested for the class. That means anyone who knows the website address can add records and upload permitted files.
+## Troubleshooting
 
-To reduce misuse:
+### The site shows a "Demonstration Mode" banner / my uploads are not visible to classmates
 
-- Share the website primarily with the class.
-- Review new submissions regularly.
-- Remove inappropriate records and files from Supabase.
-- Never expose the Supabase `service_role` key.
-- Do not upload private, sensitive, or copyrighted material unless it is authorized for class sharing.
+The Supabase environment variables are missing or incomplete in that deployment, so data is being stored only in your browser (with the 1.5 MB file limit). Fix: set **both** `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (locally in `.env.local`, or in Vercel's project settings) and restart/redeploy. Demo data does not transfer — re-upload anything real after configuring Supabase. If only one variable is set, the banner says the configuration is incomplete; that is the same fix.
+
+### Records fail to load on the live site
+
+Check, in order: the two environment variables are set on Vercel and the site was redeployed after setting them; `supabase/schema.sql` was run in that Supabase project (the `items` table and its public read policy exist); and the Supabase project itself is up. A wrong project URL or anon key produces the same symptom.
+
+### A file will not upload
+
+- **Too large:** over 50 MB live (or 1.5 MB in demo mode). Compress, split, or add it as an external link.
+- **Wrong type:** only the extensions listed in [Upload rules](#upload-rules) are accepted — for example, video files (`.mp4`) and archives other than `.zip` are rejected; host those externally and link them.
+- **Empty file:** zero-byte files are rejected.
+- **Connection/timeout:** keep the page open until progress reaches 100%, especially on slow connections; large files can take minutes.
+- **Storage full / plan limits:** if uploads start failing for everyone, the Supabase plan's storage or bandwidth allowance may be exhausted — tell the maintainer rather than retrying repeatedly.
+
+### Bulk upload finished with some failures
+
+That is expected behavior, not data loss: the report lists each file's result, successful files are already published, and failed files stay selected so you can fix the cause (usually size or type) and resubmit only those. Do not re-select the whole batch, or the successful files will be duplicated.
+
+### I uploaded to the wrong course/chapter, or made a duplicate or typo
+
+There is no public edit or delete. Note the course, chapter, and exact title, and ask the administrator to remove it from the Supabase dashboard (see [Admin moderation](#admin-moderation-removing-items)), then upload the corrected version.
+
+### A material link is broken
+
+The record may point to a storage file that was deleted, or an external link that moved. Report the course, chapter, and title so the administrator can remove or replace it. If a file upload succeeded but saving its record failed, the file can also exist in storage without appearing on the site — the administrator can clean that up in the `materials` bucket.
+
+### Local development problems
+
+- **`npm run lint` fails:** known issue — `next lint` was removed in Next.js 16 and there is no ESLint setup yet. Use `npm run typecheck` and `npm run build` instead; do not "fix" this inside an unrelated pull request.
+- **Changed `.env.local` but nothing changed:** restart `npm run dev`; environment variables are read at startup/build time.
+- **Node version errors:** use Node.js `>= 20.9.0`.
+- **Demo data looks stale or full:** demo records live in browser local storage; clearing site data for `localhost:3000` resets them.
+
+## Contributing
+
+Classmates and friends are warmly invited to help — by adding course materials through the website, reporting problems, or contributing code. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first: it covers the branch and pull-request flow (feature branch → PR → `dev` → release → `main`), local checks, content guidelines, and the no-secrets rule.
