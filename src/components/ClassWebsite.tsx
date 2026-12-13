@@ -169,6 +169,20 @@ const FORM_DEFINITIONS: Record<ItemType, FormDefinition> = {
     dateLabel: "Examination date",
     submitLabel: "Publish Examination Information"
   },
+  resource: {
+    title: "Add an External Resource",
+    intro:
+      "Please share a useful external resource for this course, such as a video playlist, website, or reference.",
+    titleLabel: "Resource title",
+    titlePlaceholder: "Example: Algorithms video playlist",
+    authorLabel: "Submitted by",
+    authorRequired: false,
+    noteLabel: "Note",
+    notePlaceholder: "Optional description of the resource",
+    resource: "required",
+    date: "none",
+    submitLabel: "Publish Resource"
+  },
   friend: {
     title: "Add a Student Presentation",
     intro: "Please share a past presentation by a classmate for the benefit of the class.",
@@ -191,6 +205,7 @@ const SECTION_FOR_TYPE: Record<ItemType, string> = {
   material: "chapters",
   lecture: "lectures",
   exam: "exams",
+  resource: "resources",
   friend: "friends-journey"
 };
 
@@ -1200,12 +1215,14 @@ export default function ClassWebsite({
       if (daysA < 0 && daysB >= 0) return 1;
       return daysA - daysB;
     });
+    const allResources = sortByCreatedAsc(itemsFor(courseId, "resource"));
     const allFriends = sortByCreatedDesc(itemsFor(courseId, "friend"));
 
     const doctors = allDoctors.filter((item) => matchesSearch(item, query));
     const books = allBooks.filter((item) => matchesSearch(item, query));
     const lectures = allLectures.filter((item) => matchesSearch(item, query));
     const exams = allExams.filter((item) => matchesSearch(item, query));
+    const resources = allResources.filter((item) => matchesSearch(item, query));
     const friends = allFriends.filter((item) => matchesSearch(item, query));
 
     const chapterEntries = allChapters
@@ -1321,6 +1338,9 @@ export default function ClassWebsite({
           <button type="button" onClick={() => scrollToSection("exams")}>
             Exams
           </button>
+          <button type="button" onClick={() => scrollToSection("resources")}>
+            Resources
+          </button>
           <button type="button" onClick={() => scrollToSection("friends-journey")}>
             Friends’ Journey
           </button>
@@ -1334,7 +1354,7 @@ export default function ClassWebsite({
               type="search"
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder="Search chapters, materials, lectures, examinations, or presentations"
+              placeholder="Search chapters, materials, lectures, examinations, resources, or presentations"
             />
           </div>
           {searchQuery ? (
@@ -1631,6 +1651,43 @@ export default function ClassWebsite({
               title="No Examination Information Has Been Published"
               guidance="Please add the examination date or a past examination paper when it becomes available."
               action={addButton("exam", courseId, "Add the First Examination Record")}
+            />
+          )}
+        </section>
+
+        <section className="course-section" id="resources">
+          <SectionHeading
+            kicker="External References"
+            title="Resources"
+            description="Useful external resources for this course, including video playlists and reference websites, are listed below."
+            action={addButton("resource", courseId, "Add Resource")}
+          />
+
+          {resources.length ? (
+            <div className="card-grid">
+              {resources.map((item) => (
+                <article className="info-card" key={item.id}>
+                  <span className="badge badge-green">External Resource</span>
+                  <h3>{item.title}</h3>
+                  {item.author ? (
+                    <div className="meta">Submitted by {item.author}</div>
+                  ) : null}
+                  {item.note ? <p className="note">{item.note}</p> : null}
+                  <ResourceLink
+                    item={item}
+                    label="Open Resource"
+                    onDataUrl={openDataUrl}
+                  />
+                </article>
+              ))}
+            </div>
+          ) : query && allResources.length ? (
+            searchEmpty("Resources")
+          ) : (
+            <EmptyState
+              title="No External Resources Have Been Shared"
+              guidance="Please add the first useful external resource for this course, such as a video playlist or reference website."
+              action={addButton("resource", courseId, "Add the First Resource")}
             />
           )}
         </section>
