@@ -142,9 +142,9 @@ const FORM_DEFINITIONS: Record<ItemType, FormDefinition> = {
   lecture: {
     title: "Add a Lecture Update",
     intro:
-      "Please publish the lecture update, online lecture link, or recording for the class.",
+      "Please publish the offline lecture file, lecture update, online lecture link, or recording for the class.",
     titleLabel: "Lecture title",
-    titlePlaceholder: "Example: Online lecture — Chapter 3",
+    titlePlaceholder: "Example: Offline Lecture — Chapter 3",
     authorLabel: "Posted by",
     authorRequired: true,
     noteLabel: "Note",
@@ -193,6 +193,10 @@ const SECTION_FOR_TYPE: Record<ItemType, string> = {
   exam: "exams",
   friend: "friends-journey"
 };
+
+function isOfflineLecture(item: ClassItem): boolean {
+  return /\boffline\b/i.test(`${item.title} ${item.note || ""}`);
+}
 
 function ResourceLink({
   item,
@@ -1072,7 +1076,7 @@ export default function ClassWebsite({
               <div className="panel-heading">
                 <div>
                   <div className="section-kicker">Lecture Updates</div>
-                  <h3>Latest Lectures and Online Lectures</h3>
+                  <h3>Latest Lectures</h3>
                   <p>The six most recent lecture updates across all courses.</p>
                 </div>
               </div>
@@ -1097,7 +1101,11 @@ export default function ClassWebsite({
                         {item.note ? <p className="note">{item.note}</p> : null}
                         <ResourceLink
                           item={item}
-                          label="Open Lecture Link or Recording"
+                          label={
+                            isOfflineLecture(item)
+                              ? "Open Lecture File"
+                              : "Open Lecture Link or Recording"
+                          }
                           onDataUrl={openDataUrl}
                         />
                       </article>
@@ -1107,7 +1115,7 @@ export default function ClassWebsite({
               ) : (
                 <EmptyState
                   title="No Lecture Updates Have Been Published"
-                  guidance="Lecture announcements, online lecture links, and recordings will appear here when they are added to a course page."
+                  guidance="Offline lecture files, lecture announcements, online lecture links, and recordings will appear here when they are added to a course page."
                 />
               )}
             </div>
@@ -1517,8 +1525,8 @@ export default function ClassWebsite({
         <section className="course-section" id="lectures">
           <SectionHeading
             kicker="Announcements"
-            title="Lectures and Online Lectures"
-            description="Lecture updates, online lecture links, and recordings are published below."
+            title="Lectures"
+            description="Offline lecture files and lecture updates are published below. Online lecture links and recordings may also be added when available."
             action={addButton("lecture", courseId, "Add Lecture Update")}
           />
 
@@ -1526,12 +1534,17 @@ export default function ClassWebsite({
             <div className="card-grid">
               {lectures.map((item) => {
                 const hasResource = Boolean(safeUrl(item.url));
+                const offline = isOfflineLecture(item);
 
                 return (
                   <article className="info-card" key={item.id}>
                     <div className="list-item-top">
                       <span className={`badge ${hasResource ? "badge-green" : ""}`}>
-                        {hasResource ? "Online Lecture / Recording" : "Lecture Update"}
+                        {offline
+                          ? "Offline Lecture"
+                          : hasResource
+                            ? "Online Lecture / Recording"
+                            : "Lecture Update"}
                       </span>
                       <span className="meta">{formatDate(item.date)}</span>
                     </div>
@@ -1542,7 +1555,11 @@ export default function ClassWebsite({
                     {item.note ? <p className="note">{item.note}</p> : null}
                     <ResourceLink
                       item={item}
-                      label="Open Lecture Link or Recording"
+                      label={
+                        offline
+                          ? "Open Lecture File"
+                          : "Open Lecture Link or Recording"
+                      }
                       onDataUrl={openDataUrl}
                     />
                   </article>
@@ -1554,7 +1571,7 @@ export default function ClassWebsite({
           ) : (
             <EmptyState
               title="No Lecture Updates Have Been Published"
-              guidance="Please publish the first lecture announcement, online lecture link, or recording."
+              guidance="Please publish the first offline lecture file, lecture announcement, online lecture link, or recording."
               action={addButton("lecture", courseId, "Add the First Lecture Update")}
             />
           )}
