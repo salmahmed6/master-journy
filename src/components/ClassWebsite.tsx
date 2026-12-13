@@ -142,9 +142,9 @@ const FORM_DEFINITIONS: Record<ItemType, FormDefinition> = {
   lecture: {
     title: "Add a Lecture Update",
     intro:
-      "Please publish the lecture update, online lecture link, or recording for the class.",
+      "Please publish the offline lecture file, lecture update, online lecture link, or recording for the class.",
     titleLabel: "Lecture title",
-    titlePlaceholder: "Example: Online lecture — Chapter 3",
+    titlePlaceholder: "Example: Offline Lecture — Chapter 3",
     authorLabel: "Posted by",
     authorRequired: true,
     noteLabel: "Note",
@@ -169,6 +169,20 @@ const FORM_DEFINITIONS: Record<ItemType, FormDefinition> = {
     dateLabel: "Examination date",
     submitLabel: "Publish Examination Information"
   },
+  resource: {
+    title: "Add an External Resource",
+    intro:
+      "Please share a useful external resource for this course, such as a video playlist, website, or reference.",
+    titleLabel: "Resource title",
+    titlePlaceholder: "Example: Algorithms video playlist",
+    authorLabel: "Submitted by",
+    authorRequired: false,
+    noteLabel: "Note",
+    notePlaceholder: "Optional description of the resource",
+    resource: "required",
+    date: "none",
+    submitLabel: "Publish Resource"
+  },
   friend: {
     title: "Add a Student Presentation",
     intro: "Please share a past presentation by a classmate for the benefit of the class.",
@@ -191,8 +205,13 @@ const SECTION_FOR_TYPE: Record<ItemType, string> = {
   material: "chapters",
   lecture: "lectures",
   exam: "exams",
+  resource: "resources",
   friend: "friends-journey"
 };
+
+function isOfflineLecture(item: ClassItem): boolean {
+  return /\boffline\b/i.test(`${item.title} ${item.note || ""}`);
+}
 
 function ResourceLink({
   item,
@@ -1072,7 +1091,7 @@ export default function ClassWebsite({
               <div className="panel-heading">
                 <div>
                   <div className="section-kicker">Lecture Updates</div>
-                  <h3>Latest Lectures and Online Lectures</h3>
+                  <h3>Latest Lectures</h3>
                   <p>The six most recent lecture updates across all courses.</p>
                 </div>
               </div>
@@ -1097,7 +1116,11 @@ export default function ClassWebsite({
                         {item.note ? <p className="note">{item.note}</p> : null}
                         <ResourceLink
                           item={item}
-                          label="Open Lecture Link or Recording"
+                          label={
+                            isOfflineLecture(item)
+                              ? "Open Lecture File"
+                              : "Open Lecture Link or Recording"
+                          }
                           onDataUrl={openDataUrl}
                         />
                       </article>
@@ -1107,7 +1130,7 @@ export default function ClassWebsite({
               ) : (
                 <EmptyState
                   title="No Lecture Updates Have Been Published"
-                  guidance="Lecture announcements, online lecture links, and recordings will appear here when they are added to a course page."
+                  guidance="Offline lecture files, lecture announcements, online lecture links, and recordings will appear here when they are added to a course page."
                 />
               )}
             </div>
@@ -1192,12 +1215,14 @@ export default function ClassWebsite({
       if (daysA < 0 && daysB >= 0) return 1;
       return daysA - daysB;
     });
+    const allResources = sortByCreatedAsc(itemsFor(courseId, "resource"));
     const allFriends = sortByCreatedDesc(itemsFor(courseId, "friend"));
 
     const doctors = allDoctors.filter((item) => matchesSearch(item, query));
     const books = allBooks.filter((item) => matchesSearch(item, query));
     const lectures = allLectures.filter((item) => matchesSearch(item, query));
     const exams = allExams.filter((item) => matchesSearch(item, query));
+    const resources = allResources.filter((item) => matchesSearch(item, query));
     const friends = allFriends.filter((item) => matchesSearch(item, query));
 
     const chapterEntries = allChapters
@@ -1313,6 +1338,9 @@ export default function ClassWebsite({
           <button type="button" onClick={() => scrollToSection("exams")}>
             Exams
           </button>
+          <button type="button" onClick={() => scrollToSection("resources")}>
+            Resources
+          </button>
           <button type="button" onClick={() => scrollToSection("friends-journey")}>
             Friends’ Journey
           </button>
@@ -1326,7 +1354,7 @@ export default function ClassWebsite({
               type="search"
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder="Search chapters, materials, lectures, examinations, or presentations"
+              placeholder="Search chapters, materials, lectures, examinations, resources, or presentations"
             />
           </div>
           {searchQuery ? (
@@ -1517,8 +1545,8 @@ export default function ClassWebsite({
         <section className="course-section" id="lectures">
           <SectionHeading
             kicker="Announcements"
-            title="Lectures and Online Lectures"
-            description="Lecture updates, online lecture links, and recordings are published below."
+            title="Lectures"
+            description="Offline lecture files and lecture updates are published below. Online lecture links and recordings may also be added when available."
             action={addButton("lecture", courseId, "Add Lecture Update")}
           />
 
@@ -1526,12 +1554,17 @@ export default function ClassWebsite({
             <div className="card-grid">
               {lectures.map((item) => {
                 const hasResource = Boolean(safeUrl(item.url));
+                const offline = isOfflineLecture(item);
 
                 return (
                   <article className="info-card" key={item.id}>
                     <div className="list-item-top">
                       <span className={`badge ${hasResource ? "badge-green" : ""}`}>
-                        {hasResource ? "Online Lecture / Recording" : "Lecture Update"}
+                        {offline
+                          ? "Offline Lecture"
+                          : hasResource
+                            ? "Online Lecture / Recording"
+                            : "Lecture Update"}
                       </span>
                       <span className="meta">{formatDate(item.date)}</span>
                     </div>
@@ -1542,7 +1575,11 @@ export default function ClassWebsite({
                     {item.note ? <p className="note">{item.note}</p> : null}
                     <ResourceLink
                       item={item}
-                      label="Open Lecture Link or Recording"
+                      label={
+                        offline
+                          ? "Open Lecture File"
+                          : "Open Lecture Link or Recording"
+                      }
                       onDataUrl={openDataUrl}
                     />
                   </article>
@@ -1554,7 +1591,7 @@ export default function ClassWebsite({
           ) : (
             <EmptyState
               title="No Lecture Updates Have Been Published"
-              guidance="Please publish the first lecture announcement, online lecture link, or recording."
+              guidance="Please publish the first offline lecture file, lecture announcement, online lecture link, or recording."
               action={addButton("lecture", courseId, "Add the First Lecture Update")}
             />
           )}
@@ -1614,6 +1651,43 @@ export default function ClassWebsite({
               title="No Examination Information Has Been Published"
               guidance="Please add the examination date or a past examination paper when it becomes available."
               action={addButton("exam", courseId, "Add the First Examination Record")}
+            />
+          )}
+        </section>
+
+        <section className="course-section" id="resources">
+          <SectionHeading
+            kicker="External References"
+            title="Resources"
+            description="Useful external resources for this course, including video playlists and reference websites, are listed below."
+            action={addButton("resource", courseId, "Add Resource")}
+          />
+
+          {resources.length ? (
+            <div className="card-grid">
+              {resources.map((item) => (
+                <article className="info-card" key={item.id}>
+                  <span className="badge badge-green">External Resource</span>
+                  <h3>{item.title}</h3>
+                  {item.author ? (
+                    <div className="meta">Submitted by {item.author}</div>
+                  ) : null}
+                  {item.note ? <p className="note">{item.note}</p> : null}
+                  <ResourceLink
+                    item={item}
+                    label="Open Resource"
+                    onDataUrl={openDataUrl}
+                  />
+                </article>
+              ))}
+            </div>
+          ) : query && allResources.length ? (
+            searchEmpty("Resources")
+          ) : (
+            <EmptyState
+              title="No External Resources Have Been Shared"
+              guidance="Please add the first useful external resource for this course, such as a video playlist or reference website."
+              action={addButton("resource", courseId, "Add the First Resource")}
             />
           )}
         </section>

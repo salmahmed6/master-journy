@@ -1,12 +1,12 @@
 # Master Class 2026 — `master-journy`
 
-The official class website for **Master Class 2026**, the Master's in Computer Science class at **Mansoura University**. It brings the semester's course materials, lecture updates, examination dates, and classmates' presentations together in one organized place.
+The official class website for **Master Class 2026**, the Master's in Computer Science class at **Mansoura University**. It brings the semester's course materials, lecture updates, examination dates, external resources, and classmates' presentations together in one organized place.
 
 - **Live website:** https://master-journy.vercel.app
 - **Repository:** [`salmahmed6/master-journy`](https://github.com/salmahmed6/master-journy) — note the exact spelling: `master-journy` (not "journey"). Please keep it as-is in links, folder names, and commands.
 - **Contributing:** see [CONTRIBUTING.md](CONTRIBUTING.md) — classmates and friends are welcome to help with both materials and code.
 
-Anyone can browse and contribute **without logging in**: open a course page, add a chapter, material, lecture update, exam date, or presentation, and it appears for every visitor immediately. There is no public edit or delete button; the administrator removes items through the Supabase dashboard (see [Admin moderation](#admin-moderation-removing-items)).
+Anyone can browse and contribute **without logging in**: open a course page, add a chapter, material, lecture update, exam date, external resource, or presentation, and it appears for every visitor immediately. There is no public edit or delete button; the administrator removes items through the Supabase dashboard (see [Admin moderation](#admin-moderation-removing-items)).
 
 ## Contents
 
@@ -30,12 +30,13 @@ Anyone can browse and contribute **without logging in**: open a course page, add
 
 - Home page with this semester's three courses and per-course counts of chapters, materials, and student presentations.
 - **Final Examinations Timeline** — upcoming dated exams across all courses, sorted by date with days remaining. Past exams leave the timeline but stay on their course page.
-- **Latest Lectures and Online Lectures** — the six most recent lecture updates across all courses.
+- **Latest Lectures** — the six most recent lecture updates across all courses.
 - A dedicated page per course (`/courses/computability`, `/courses/intelligence`, `/courses/algorithms`) with sections for:
   - **Doctors** — course doctors and optional academic notes.
   - **Books** — prescribed books, with an optional link or uploaded file.
   - **Chapters and Materials** — materials (files or links) organized under chapters.
-  - **Lectures and Online Lectures** — lecture announcements, online lecture links, and recordings.
+  - **Lectures** — offline lecture files and lecture updates; online lecture links and recordings may also be added when available.
+  - **Resources** — external references such as video playlists and websites.
   - **Exams and Past Examination Papers** — exam dates, venues/notes, and past papers.
   - **Friends' Journey** — presentations shared by classmates.
 - **Bulk upload** — publish many material files under one chapter in a single batch (up to 100 files), with drag-and-drop, per-file progress, and a success/failure report.
@@ -66,6 +67,7 @@ Every record belongs to one course and one type:
 | `material` | A file or link inside a chapter | Title, uploader's name, and a file or link |
 | `lecture` | Lecture / online-lecture update | Title, posted-by name, and date (link/recording/file optional) |
 | `exam` | Examination info or past paper | Title (date and link/file optional) |
+| `resource` | External resource | Title and a link or file |
 | `friend` | Classmate's presentation (Friends' Journey) | Title, presenter's name, and a link or file |
 
 Materials always live **inside a chapter**, so create the chapter first, then add materials to it — either one at a time with **Add Material** (best for links or custom titles) or many at once with **Bulk Upload Materials** (best for a chapter's files; each file name becomes the material title, so clear numbered names like `01 - Introduction.pdf` work best).
@@ -229,7 +231,7 @@ Please do not push directly to `dev` or `main`, and do not merge your own pull r
 
 There is intentionally no public delete button, and the database policies allow the public only to read and add. Removal is an administrator task in the Supabase dashboard:
 
-**Remove a record** (doctor, book, chapter, material entry, lecture, exam, presentation):
+**Remove a record** (doctor, book, chapter, material entry, lecture, exam, resource, presentation):
 
 1. Open the Supabase project → **Table Editor** → `items`.
 2. Find the row (filter by `course`, `type`, or `title`) and delete it.

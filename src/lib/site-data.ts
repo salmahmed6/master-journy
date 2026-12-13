@@ -7,6 +7,7 @@ export type ItemType =
   | "doctor"
   | "lecture"
   | "exam"
+  | "resource"
   | "friend";
 
 export interface ClassItem {
@@ -44,19 +45,19 @@ export const COURSES: Record<CourseId, Course> = {
     id: "computability",
     name: "Computability",
     description:
-      "Course materials, lecture updates, examination information, and student presentations for Computability."
+      "Course materials, lecture updates, examination information, external resources, and student presentations for Computability."
   },
   intelligence: {
     id: "intelligence",
     name: "Intelligence",
     description:
-      "Course materials, lecture updates, examination information, and student presentations for Intelligence."
+      "Course materials, lecture updates, examination information, external resources, and student presentations for Intelligence."
   },
   algorithms: {
     id: "algorithms",
     name: "Algorithms",
     description:
-      "Course materials, lecture updates, examination information, and student presentations for Algorithms."
+      "Course materials, lecture updates, examination information, external resources, and student presentations for Algorithms."
   }
 };
 
